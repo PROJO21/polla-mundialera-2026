@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polla Mundialera Familión 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0e1f14; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; justify-content: center; padding: 24px 12px 48px; }
+  .card { background: #f7f5ef; width: 100%; max-width: 560px; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.5); align-self: flex-start; }
+
+  /* HEADER */
+  .header { background: #1a6b3c; padding: 18px 20px 14px; position: relative; overflow: hidden; }
+  .header::after { content: '⚽'; position: absolute; right: -10px; top: -10px; font-size: 100px; opacity: 0.08; line-height: 1; }
+  .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #7ecfa0; margin-bottom: 6px; }
+  .header-title { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: #f7f5ef; letter-spacing: 0.04em; line-height: 1; }
+  .header-sub { font-size: 11px; color: #a8dbc0; margin-top: 4px; }
+  .nav-btns { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .nav-btn { background: rgba(255,255,255,0.15); color: #f7f5ef; border: none; border-radius: 20px; padding: 3px 11px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .nav-btn.active { background: #f5c842; color: #1c1c1c; }
+
+  /* FILTER BAR */
+  .filter-bar { padding: 10px 20px; border-bottom: 1px solid #e8e4d8; display: flex; gap: 6px; flex-wrap: wrap; overflow-x: auto; }
+  .filter-btn { background: #ede9dc; color: #999; border: none; border-radius: 20px; padding: 3px 10px; font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .filter-btn.active { background: #1a6b3c; color: #f7f5ef; }
+
+  /* SELECTOR */
+  .selector-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 18px 20px; }
+  .player-btn { background: #ede9dc; border: 2px solid transparent; border-radius: 10px; padding: 10px 6px; cursor: pointer; text-align: center; position: relative; }
+  .player-btn.has-data { border-color: #1a6b3c; }
+  .player-badge { position: absolute; top: -6px; right: -6px; background: #1a6b3c; color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .player-name { font-size: 13px; font-weight: 700; color: #1c1c1c; }
+  .player-campeon { font-size: 10px; color: #999; margin-top: 2px; }
+  .player-check { font-size: 9px; color: #1a6b3c; margin-top: 3px; font-weight: 700; }
+
+  /* DIA HEADER */
+  .dia-header { padding: 12px 20px 4px; display: flex; align-items: center; gap: 8px; }
+  .dia-title { font-family: 'Bebas Neue', sans-serif; font-size: 13px; color: #1a6b3c; letter-spacing: 0.06em; }
+  .dia-title.locked { color: #bbb; }
+  .locked-badge { font-size: 10px; background: #fdecea; color: #c0392b; padding: 2px 7px; border-radius: 10px; font-weight: 700; }
+
+  /* PARTIDO ROW */
+  .partido-row { display: flex; align-items: center; padding: 9px 20px; border-bottom: 1px solid #f0ece0; gap: 10px; }
+  .partido-row.locked { opacity: 0.6; }
+  .partido-hora { font-family: 'Bebas Neue', sans-serif; font-size: 12px; color: #bbb; width: 48px; flex-shrink: 0; }
+  .partido-nombre { flex: 1; font-size: 12px; font-weight: 600; color: #1c1c1c; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .partido-nombre.locked { color: #888; }
+  .score-display { font-family: 'Bebas Neue', sans-serif; font-size: 18px; background: #e8f5ee; color: #1a6b3c; padding: 2px 10px 1px; border-radius: 7px; min-width: 58px; text-align: center; flex-shrink: 0; }
+  .score-display.empty { background: #f5f5f5; color: #ccc; }
+  .score-display.locked-score { background: #f0f0f0; color: #aaa; }
+  .score-inputs { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .score-input { width: 38px; height: 38px; border: 2px solid #ddd; border-radius: 7px; text-align: center; font-family: 'Bebas Neue', sans-serif; font-size: 19px; color: #1c1c1c; outline: none; background: #fff; -moz-appearance: textfield; }
+  .score-input::-webkit-outer-spin-button, .score-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .score-input.filled { border-color: #1a6b3c; background: #f0faf4; }
+  .score-sep { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #bbb; }
+
+  /* SAVE SECTION */
+  .save-section { padding: 14px 20px 20px; }
+  .progress-bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .progress-track { flex: 1; height: 4px; background: #ede9dc; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #1a6b3c; border-radius: 2px; transition: width 0.3s; }
+  .progress-label { font-size: 11px; color: #999; flex-shrink: 0; }
+  .save-btn { width: 100%; background: #1a6b3c; color: #f7f5ef; border: none; border-radius: 10px; padding: 13px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 0.06em; cursor: pointer; }
+  .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .save-btn.saved { background: #27ae60; }
+  .error-msg { font-size: 12px; color: #c0392b; text-align: center; margin-top: 8px; }
+  .success-msg { font-size: 12px; color: #1a6b3c; text-align: center; margin-top: 8px; }
+  .all-closed { text-align: center; color: #888; font-size: 13px; padding: 8px 0; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a6b3c; color: #f7f5ef; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; }
+
+  /* ADMIN */
+  .admin-jugador { border-bottom: 1px solid #e8e4d8; padding: 12px 20px; }
+  .admin-jugador-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .admin-jugador-name { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: #1c1c1c; letter-spacing: 0.04em; }
+  .admin-jugador-ts { font-size: 10px; color: #999; margin-left: auto; }
+  .admin-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 4px 10px; }
+  .admin-row { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+  .admin-hora { color: #999; font-size: 10px; width: 40px; flex-shrink: 0; }
+  .admin-nombre { color: #444; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-score { font-family: 'Bebas Neue', sans-serif; font-size: 13px; color: #1a6b3c; background: #e8f5ee; padding: 1px 6px; border-radius: 4px; flex-shrink: 0; min-width: 38px; text-align: center; }
+  .admin-score.empty { color: #ccc; background: #f5f5f5; }
+
+  /* LOADING */
+  .loading { padding: 40px 20px; text-align: center; color: #999; }
+  .loading-icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* FOOTER */
+  .footer { background: #1c1c1c; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .footer-brand { font-family: 'Bebas Neue', sans-serif; font-size: 13px; color: #7ecfa0; letter-spacing: 0.1em; }
+  .footer-note { font-size: 10px; color: #555; }
+
+  .view-all-btn { width: 100%; margin-top: 14px; background: transparent; border: 1px solid #e8e4d8; border-radius: 10px; padding: 10px; cursor: pointer; color: #999; font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="card" id="app">
+  <div class="loading">
+    <div class="loading-icon">⚽</div>
+    <div>Cargando...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDU-HNk6TwD9EdKz_lFrmKxIaheIgnlTec",
+  authDomain: "polla-mundialera-2026-2959e.firebaseapp.com",
+  projectId: "polla-mundialera-2026-2959e",
+  storageBucket: "polla-mundialera-2026-2959e.firebasestorage.app",
+  messagingSenderId: "12212876362",
+  appId: "1:12212876362:web:31b49ae7bf297cadd5a2b3"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ── DATOS ────────────────────────────────────────────────────
+
+const JUGADORES = [
+  { id:"Paulo", campeon:"🇫🇷 Francia",      emoji:"☄️" },
+  { id:"Nisi",  campeon:"🇳🇱 Países Bajos", emoji:"😊" },
+  { id:"Ale",   campeon:"🇩🇪 Alemania",      emoji:"⚡" },
+  { id:"Romi",  campeon:"🇪🇸 España",        emoji:"💅🏻" },
+  { id:"Cami",  campeon:"🇵🇹 Portugal",      emoji:"✨" },
+  { id:"Tito",  campeon:"🇲🇦 Marruecos",     emoji:"🔥" },
+];
+
+const PARTIDOS = [
+  { id:"MEX-RSA", l:"México",         v:"Sudáfrica",       fL:"🇲🇽",fV:"🇿🇦", h:"15:00",   d:"Jun 11", dl:"2026-06-10" },
+  { id:"KOR-CZE", l:"Corea del Sur",  v:"Rep. Checa",      fL:"🇰🇷",fV:"🇨🇿", h:"22:00",   d:"Jun 11", dl:"2026-06-10" },
+  { id:"CAN-BIH", l:"Canadá",         v:"Bosnia y Herz.",  fL:"🇨🇦",fV:"🇧🇦", h:"15:00",   d:"Jun 12", dl:"2026-06-11" },
+  { id:"USA-PAR", l:"Estados Unidos", v:"Paraguay",        fL:"🇺🇸",fV:"🇵🇾", h:"21:00",   d:"Jun 12", dl:"2026-06-11" },
+  { id:"QAT-SUI", l:"Qatar",          v:"Suiza",           fL:"🇶🇦",fV:"🇨🇭", h:"15:00",   d:"Jun 13", dl:"2026-06-12" },
+  { id:"BRA-MAR", l:"Brasil",         v:"Marruecos",       fL:"🇧🇷",fV:"🇲🇦", h:"18:00",   d:"Jun 13", dl:"2026-06-12" },
+  { id:"HAI-SCO", l:"Haití",          v:"Escocia",         fL:"🇭🇹",fV:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", h:"21:00",   d:"Jun 13", dl:"2026-06-12" },
+  { id:"AUS-TUR", l:"Australia",      v:"Turquía",         fL:"🇦🇺",fV:"🇹🇷", h:"00:00+1", d:"Jun 14", dl:"2026-06-13" },
+  { id:"GER-CUW", l:"Alemania",       v:"Curazao",         fL:"🇩🇪",fV:"🇨🇼", h:"13:00",   d:"Jun 14", dl:"2026-06-13" },
+  { id:"NED-JPN", l:"Países Bajos",   v:"Japón",           fL:"🇳🇱",fV:"🇯🇵", h:"16:00",   d:"Jun 14", dl:"2026-06-13" },
+  { id:"CIV-ECU", l:"Costa de Marfil",v:"Ecuador",         fL:"🇨🇮",fV:"🇪🇨", h:"19:00",   d:"Jun 14", dl:"2026-06-13" },
+  { id:"SWE-TUN", l:"Suecia",         v:"Túnez",           fL:"🇸🇪",fV:"🇹🇳", h:"22:00",   d:"Jun 14", dl:"2026-06-13" },
+  { id:"ESP-CPV", l:"España",         v:"Cabo Verde",      fL:"🇪🇸",fV:"🇨🇻", h:"12:00",   d:"Jun 15", dl:"2026-06-14" },
+  { id:"BEL-EGY", l:"Bélgica",        v:"Egipto",          fL:"🇧🇪",fV:"🇪🇬", h:"15:00",   d:"Jun 15", dl:"2026-06-14" },
+  { id:"KSA-URU", l:"Arabia Saudita", v:"Uruguay",         fL:"🇸🇦",fV:"🇺🇾", h:"18:00",   d:"Jun 15", dl:"2026-06-14" },
+  { id:"IRN-NZL", l:"Irán",           v:"Nueva Zelanda",   fL:"🇮🇷",fV:"🇳🇿", h:"21:00",   d:"Jun 15", dl:"2026-06-14" },
+  { id:"FRA-SEN", l:"Francia",        v:"Senegal",         fL:"🇫🇷",fV:"🇸🇳", h:"15:00",   d:"Jun 16", dl:"2026-06-15" },
+  { id:"IRQ-NOR", l:"Irak",           v:"Noruega",         fL:"🇮🇶",fV:"🇳🇴", h:"18:00",   d:"Jun 16", dl:"2026-06-15" },
+  { id:"ARG-ALG", l:"Argentina",      v:"Argelia",         fL:"🇦🇷",fV:"🇩🇿", h:"21:00",   d:"Jun 16", dl:"2026-06-15" },
+  { id:"AUT-JOR", l:"Austria",        v:"Jordania",        fL:"🇦🇹",fV:"🇯🇴", h:"00:00+1", d:"Jun 17", dl:"2026-06-16" },
+  { id:"POR-COD", l:"Portugal",       v:"RD Congo",        fL:"🇵🇹",fV:"🇨🇩", h:"13:00",   d:"Jun 17", dl:"2026-06-16" },
+  { id:"ENG-CRO", l:"Inglaterra",     v:"Croacia",         fL:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",fV:"🇭🇷", h:"16:00",   d:"Jun 17", dl:"2026-06-16" },
+  { id:"GHA-PAN", l:"Ghana",          v:"Panamá",          fL:"🇬🇭",fV:"🇵🇦", h:"19:00",   d:"Jun 17", dl:"2026-06-16" },
+  { id:"UZB-COL", l:"Uzbekistán",     v:"Colombia",        fL:"🇺🇿",fV:"🇨🇴", h:"22:00",   d:"Jun 17", dl:"2026-06-16" },
+  { id:"CZE-RSA", l:"Rep. Checa",     v:"Sudáfrica",       fL:"🇨🇿",fV:"🇿🇦", h:"12:00",   d:"Jun 18", dl:"2026-06-17" },
+  { id:"SUI-BIH", l:"Suiza",          v:"Bosnia y Herz.",  fL:"🇨🇭",fV:"🇧🇦", h:"15:00",   d:"Jun 18", dl:"2026-06-17" },
+  { id:"CAN-QAT", l:"Canadá",         v:"Qatar",           fL:"🇨🇦",fV:"🇶🇦", h:"18:00",   d:"Jun 18", dl:"2026-06-17" },
+  { id:"MEX-KOR", l:"México",         v:"Corea del Sur",   fL:"🇲🇽",fV:"🇰🇷", h:"22:00",   d:"Jun 18", dl:"2026-06-17" },
+  { id:"USA-AUS", l:"Estados Unidos", v:"Australia",       fL:"🇺🇸",fV:"🇦🇺", h:"15:00",   d:"Jun 19", dl:"2026-06-18" },
+  { id:"SCO-MAR", l:"Escocia",        v:"Marruecos",       fL:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",fV:"🇲🇦", h:"18:00",   d:"Jun 19", dl:"2026-06-18" },
+  { id:"BRA-HAI", l:"Brasil",         v:"Haití",           fL:"🇧🇷",fV:"🇭🇹", h:"21:00",   d:"Jun 19", dl:"2026-06-18" },
+  { id:"TUR-PAR", l:"Turquía",        v:"Paraguay",        fL:"🇹🇷",fV:"🇵🇾", h:"23:00",   d:"Jun 19", dl:"2026-06-18" },
+  { id:"NED-SWE", l:"Países Bajos",   v:"Suecia",          fL:"🇳🇱",fV:"🇸🇪", h:"13:00",   d:"Jun 20", dl:"2026-06-19" },
+  { id:"GER-CIV", l:"Alemania",       v:"Costa de Marfil", fL:"🇩🇪",fV:"🇨🇮", h:"16:00",   d:"Jun 20", dl:"2026-06-19" },
+  { id:"ECU-CUW", l:"Ecuador",        v:"Curazao",         fL:"🇪🇨",fV:"🇨🇼", h:"20:00",   d:"Jun 20", dl:"2026-06-19" },
+  { id:"TUN-JPN", l:"Túnez",          v:"Japón",           fL:"🇹🇳",fV:"🇯🇵", h:"00:00+1", d:"Jun 21", dl:"2026-06-20" },
+  { id:"ESP-KSA", l:"España",         v:"Arabia Saudita",  fL:"🇪🇸",fV:"🇸🇦", h:"12:00",   d:"Jun 21", dl:"2026-06-20" },
+  { id:"BEL-IRN", l:"Bélgica",        v:"Irán",            fL:"🇧🇪",fV:"🇮🇷", h:"15:00",   d:"Jun 21", dl:"2026-06-20" },
+  { id:"URU-CPV", l:"Uruguay",        v:"Cabo Verde",      fL:"🇺🇾",fV:"🇨🇻", h:"18:00",   d:"Jun 21", dl:"2026-06-20" },
+  { id:"NZL-EGY", l:"Nueva Zelanda",  v:"Egipto",          fL:"🇳🇿",fV:"🇪🇬", h:"21:00",   d:"Jun 21", dl:"2026-06-20" },
+  { id:"ARG-AUT", l:"Argentina",      v:"Austria",         fL:"🇦🇷",fV:"🇦🇹", h:"13:00",   d:"Jun 22", dl:"2026-06-21" },
+  { id:"FRA-IRQ", l:"Francia",        v:"Irak",            fL:"🇫🇷",fV:"🇮🇶", h:"17:00",   d:"Jun 22", dl:"2026-06-21" },
+  { id:"NOR-SEN", l:"Noruega",        v:"Senegal",         fL:"🇳🇴",fV:"🇸🇳", h:"20:00",   d:"Jun 22", dl:"2026-06-21" },
+  { id:"JOR-ALG", l:"Jordania",       v:"Argelia",         fL:"🇯🇴",fV:"🇩🇿", h:"23:00",   d:"Jun 22", dl:"2026-06-21" },
+  { id:"POR-UZB", l:"Portugal",       v:"Uzbekistán",      fL:"🇵🇹",fV:"🇺🇿", h:"13:00",   d:"Jun 23", dl:"2026-06-22" },
+  { id:"ENG-GHA", l:"Inglaterra",     v:"Ghana",           fL:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",fV:"🇬🇭", h:"16:00",   d:"Jun 23", dl:"2026-06-22" },
+  { id:"PAN-CRO", l:"Panamá",         v:"Croacia",         fL:"🇵🇦",fV:"🇭🇷", h:"19:00",   d:"Jun 23", dl:"2026-06-22" },
+  { id:"COL-COD", l:"Colombia",       v:"RD Congo",        fL:"🇨🇴",fV:"🇨🇩", h:"22:00",   d:"Jun 23", dl:"2026-06-22" },
+  { id:"SUI-CAN", l:"Suiza",          v:"Canadá",          fL:"🇨🇭",fV:"🇨🇦", h:"15:00",   d:"Jun 24", dl:"2026-06-23" },
+  { id:"BIH-QAT", l:"Bosnia y Herz.", v:"Qatar",           fL:"🇧🇦",fV:"🇶🇦", h:"15:00",   d:"Jun 24", dl:"2026-06-23" },
+  { id:"BRA-SCO", l:"Brasil",         v:"Escocia",         fL:"🇧🇷",fV:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", h:"18:00",   d:"Jun 24", dl:"2026-06-23" },
+  { id:"MAR-HAI", l:"Marruecos",      v:"Haití",           fL:"🇲🇦",fV:"🇭🇹", h:"18:00",   d:"Jun 24", dl:"2026-06-23" },
+  { id:"MEX-CZE", l:"México",         v:"Rep. Checa",      fL:"🇲🇽",fV:"🇨🇿", h:"21:00",   d:"Jun 24", dl:"2026-06-23" },
+  { id:"RSA-KOR", l:"Sudáfrica",      v:"Corea del Sur",   fL:"🇿🇦",fV:"🇰🇷", h:"21:00",   d:"Jun 24", dl:"2026-06-23" },
+  { id:"CUW-CIV", l:"Curazao",        v:"Costa de Marfil", fL:"🇨🇼",fV:"🇨🇮", h:"16:00",   d:"Jun 25", dl:"2026-06-24" },
+  { id:"ECU-GER", l:"Ecuador",        v:"Alemania",        fL:"🇪🇨",fV:"🇩🇪", h:"16:00",   d:"Jun 25", dl:"2026-06-24" },
+  { id:"JPN-SWE", l:"Japón",          v:"Suecia",          fL:"🇯🇵",fV:"🇸🇪", h:"19:00",   d:"Jun 25", dl:"2026-06-24" },
+  { id:"TUN-NED", l:"Túnez",          v:"Países Bajos",    fL:"🇹🇳",fV:"🇳🇱", h:"19:00",   d:"Jun 25", dl:"2026-06-24" },
+  { id:"TUR-USA", l:"Turquía",        v:"Estados Unidos",  fL:"🇹🇷",fV:"🇺🇸", h:"22:00",   d:"Jun 25", dl:"2026-06-24" },
+  { id:"PAR-AUS", l:"Paraguay",       v:"Australia",       fL:"🇵🇾",fV:"🇦🇺", h:"22:00",   d:"Jun 25", dl:"2026-06-24" },
+  { id:"NOR-FRA", l:"Noruega",        v:"Francia",         fL:"🇳🇴",fV:"🇫🇷", h:"15:00",   d:"Jun 26", dl:"2026-06-25" },
+  { id:"SEN-IRQ", l:"Senegal",        v:"Irak",            fL:"🇸🇳",fV:"🇮🇶", h:"15:00",   d:"Jun 26", dl:"2026-06-25" },
+  { id:"CPV-KSA", l:"Cabo Verde",     v:"Arabia Saudita",  fL:"🇨🇻",fV:"🇸🇦", h:"20:00",   d:"Jun 26", dl:"2026-06-25" },
+  { id:"URU-ESP", l:"Uruguay",        v:"España",          fL:"🇺🇾",fV:"🇪🇸", h:"20:00",   d:"Jun 26", dl:"2026-06-25" },
+  { id:"EGY-IRN", l:"Egipto",         v:"Irán",            fL:"🇪🇬",fV:"🇮🇷", h:"23:00",   d:"Jun 26", dl:"2026-06-25" },
+  { id:"NZL-BEL", l:"Nueva Zelanda",  v:"Bélgica",         fL:"🇳🇿",fV:"🇧🇪", h:"23:00",   d:"Jun 26", dl:"2026-06-25" },
+  { id:"ENG-PAN", l:"Inglaterra",     v:"Panamá",          fL:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",fV:"🇵🇦", h:"17:00",   d:"Jun 27", dl:"2026-06-26" },
+  { id:"CRO-GHA", l:"Croacia",        v:"Ghana",           fL:"🇭🇷",fV:"🇬🇭", h:"17:00",   d:"Jun 27", dl:"2026-06-26" },
+  { id:"POR-COL", l:"Portugal",       v:"Colombia",        fL:"🇵🇹",fV:"🇨🇴", h:"19:30",   d:"Jun 27", dl:"2026-06-26" },
+  { id:"COD-UZB", l:"RD Congo",       v:"Uzbekistán",      fL:"🇨🇩",fV:"🇺🇿", h:"19:30",   d:"Jun 27", dl:"2026-06-26" },
+  { id:"ARG-JOR", l:"Argentina",      v:"Jordania",        fL:"🇦🇷",fV:"🇯🇴", h:"22:00",   d:"Jun 27", dl:"2026-06-26" },
+  { id:"ALG-AUT", l:"Argelia",        v:"Austria",         fL:"🇩🇿",fV:"🇦🇹", h:"22:00",   d:"Jun 27", dl:"2026-06-26" },
+];
+
+const DATA_INICIAL = {
+  Paulo: {"MEX-RSA":"2-0","KOR-CZE":"0-0","CAN-BIH":"2-1","USA-PAR":"2-1","QAT-SUI":"0-2","BRA-MAR":"2-0","HAI-SCO":"0-0","AUS-TUR":"1-1","GER-CUW":"4-0","NED-JPN":"1-0","CIV-ECU":"1-1","SWE-TUN":"0-0","ESP-CPV":"2-0","BEL-EGY":"2-1","KSA-URU":"0-1","IRN-NZL":"0-0","FRA-SEN":"2-0","IRQ-NOR":"0-3","ARG-ALG":"2-0","AUT-JOR":"1-0","POR-COD":"3-0","ENG-CRO":"2-1","GHA-PAN":"0-0","UZB-COL":"0-2","CZE-RSA":"2-1","SUI-BIH":"0-2","CAN-QAT":"0-0","MEX-KOR":"3-1"},
+  Romi:  {"MEX-RSA":"3-1","KOR-CZE":"0-1","CAN-BIH":"2-0","USA-PAR":"1-2","QAT-SUI":"1-2","BRA-MAR":"3-0","HAI-SCO":"0-1","AUS-TUR":"1-0","GER-CUW":"2-0","NED-JPN":"2-1","CIV-ECU":"1-1","SWE-TUN":"1-0","ESP-CPV":"3-0","BEL-EGY":"3-0","KSA-URU":"0-2","IRN-NZL":"0-1","FRA-SEN":"2-0","IRQ-NOR":"1-1","ARG-ALG":"3-0","AUT-JOR":"1-0","POR-COD":"3-0","ENG-CRO":"1-2","GHA-PAN":"1-0","UZB-COL":"0-0","CZE-RSA":"0-1","SUI-BIH":"2-0","CAN-QAT":"1-2","MEX-KOR":"1-0"},
+  Tito:  {"MEX-RSA":"1-1","KOR-CZE":"1-1","CAN-BIH":"0-1","USA-PAR":"1-2","QAT-SUI":"0-2","BRA-MAR":"1-1","HAI-SCO":"0-3","AUS-TUR":"1-2","GER-CUW":"4-0","NED-JPN":"1-1","CIV-ECU":"0-2","SWE-TUN":"1-1","ESP-CPV":"4-0","BEL-EGY":"2-1","KSA-URU":"0-2","IRN-NZL":"2-1","FRA-SEN":"2-1","IRQ-NOR":"1-2","ARG-ALG":"1-1","AUT-JOR":"2-0","POR-COD":"4-0","ENG-CRO":"1-1","GHA-PAN":"2-1","UZB-COL":"1-2","CZE-RSA":"0-1","SUI-BIH":"2-1","CAN-QAT":"1-0","MEX-KOR":"2-2"},
+  Ale:   {"MEX-RSA":"1-3","KOR-CZE":"0-2","CAN-BIH":"1-1","USA-PAR":"1-3","QAT-SUI":"0-2","BRA-MAR":"3-1","HAI-SCO":"1-2","AUS-TUR":"1-2","GER-CUW":"5-0","NED-JPN":"1-2","CIV-ECU":"1-3","SWE-TUN":"3-1","ESP-CPV":"3-0","BEL-EGY":"3-0","KSA-URU":"0-4","IRN-NZL":"1-1","FRA-SEN":"2-1","IRQ-NOR":"1-1","ARG-ALG":"1-2","AUT-JOR":"2-0","POR-COD":"4-0","ENG-CRO":"1-1","GHA-PAN":"2-1","UZB-COL":"1-2","CZE-RSA":"0-1","SUI-BIH":"2-1","CAN-QAT":"1-0","MEX-KOR":"2-2"},
+  Cami:  {"MEX-RSA":"2-1","KOR-CZE":"1-0","CAN-BIH":"2-0","USA-PAR":"2-1","QAT-SUI":"1-2","BRA-MAR":"3-1","HAI-SCO":"1-1","AUS-TUR":"1-2","GER-CUW":"3-0","NED-JPN":"1-1","CIV-ECU":"1-2","SWE-TUN":"1-1","ESP-CPV":"3-0","BEL-EGY":"2-1","KSA-URU":"1-2","IRN-NZL":"2-1","FRA-SEN":"2-1","IRQ-NOR":"1-2","ARG-ALG":"2-1","AUT-JOR":"2-0","POR-COD":"3-0","ENG-CRO":"1-1","GHA-PAN":"2-1","UZB-COL":"0-3","CZE-RSA":"1-1","SUI-BIH":"2-0","CAN-QAT":"1-1","MEX-KOR":"2-2"},
+  Nisi:  {"MEX-RSA":"","KOR-CZE":"","CAN-BIH":"1-0","USA-PAR":"1-0","QAT-SUI":"0-3","BRA-MAR":"2-0","HAI-SCO":"0-3","AUS-TUR":"0-3","GER-CUW":"3-0","NED-JPN":"2-1","CIV-ECU":"1-1","SWE-TUN":"1-0","ESP-CPV":"3-0","BEL-EGY":"1-0","KSA-URU":"0-2","IRN-NZL":"0-1","FRA-SEN":"3-1","IRQ-NOR":"0-2","ARG-ALG":"3-1","AUT-JOR":"1-0","POR-COD":"3-0","ENG-CRO":"2-0","GHA-PAN":"2-0","UZB-COL":"0-3","CZE-RSA":"2-1","SUI-BIH":"2-0","CAN-QAT":"2-1","MEX-KOR":"1-1"},
+};
+
+const DIAS = [...new Set(PARTIDOS.map(p => p.d))];
+
+// ── ESTADO ───────────────────────────────────────────────────
+let state = {
+  view: "selector",    // selector | mis | editar | admin
+  jugador: null,
+  scores: {},          // { "MEX-RSA": {l:"2", v:"0"} }
+  allData: {},         // { "Paulo": { scores:{}, partidos:[], timestamp:"" } }
+  diaFiltro: null,
+  saveStatus: "idle",  // idle | saving | saved | error
+};
+
+function hoyChile() {
+  return new Date().toLocaleDateString("en-CA", { timeZone:"America/Santiago" });
+}
+function bloqueado(dl) { return hoyChile() > dl; }
+function fmtScore(pId) {
+  const l = state.scores[pId]?.l, v = state.scores[pId]?.v;
+  return (l!==undefined&&l!==""&&v!==undefined&&v!=="") ? `${l}-${v}` : "";
+}
+
+// ── FIREBASE ─────────────────────────────────────────────────
+async function loadAllData() {
+  const snap = await getDocs(collection(db, "pronosticos"));
+  const data = {};
+  snap.forEach(d => { data[d.id] = d.data(); });
+  return data;
+}
+
+async function saveToFirebase(jugadorId, scores) {
+  const partidos = PARTIDOS.map(p => {
+    const l=scores[p.id]?.l??"", v=scores[p.id]?.v??"";
+    return { id:p.id, nombre:`${p.l} vs ${p.v}`, fecha:p.d, hora:p.h, pronostico:(l!==""&&v!=="") ? `${l}-${v}` : "" };
+  });
+  const payload = { jugador:jugadorId, timestamp:new Date().toISOString(), scores, partidos };
+  await setDoc(doc(db, "pronosticos", jugadorId), payload);
+  return payload;
+}
+
+async function seedIfEmpty(allData) {
+  if (Object.keys(allData).length > 0) return allData;
+  // Sembrar datos iniciales
+  const result = {};
+  for (const [jId, raw] of Object.entries(DATA_INICIAL)) {
+    const scores = {};
+    for (const [pid, val] of Object.entries(raw)) {
+      if (!val) { scores[pid] = {l:"", v:""}; continue; }
+      const [l,v] = val.split("-");
+      scores[pid] = {l:l??"", v:v??""};
+    }
+    const payload = await saveToFirebase(jId, scores);
+    result[jId] = payload;
+  }
+  return result;
+}
+
+// ── RENDER ───────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    ${renderHeader()}
+    ${state.view === "selector" ? renderSelector() : ""}
+    ${state.view === "mis"      ? renderMis()      : ""}
+    ${state.view === "editar"   ? renderEditar()   : ""}
+    ${state.view === "admin"    ? renderAdmin()    : ""}
+    ${renderFooter()}
+  `;
+  attachEvents();
+}
+
+function renderHeader() {
+  const titles = { selector:"Ingresa tus pronósticos", mis:`Pronósticos de ${state.jugador?.id} ${state.jugador?.emoji}`, editar:`Editando — ${state.jugador?.id} ${state.jugador?.emoji}`, admin:"Todos los pronósticos" };
+  return `
+  <div class="header">
+    <div class="eyebrow">Polla Mundialera Familión 2026</div>
+    <div class="header-title">${titles[state.view]}</div>
+    <div class="header-sub">Fase de Grupos · Jun 11 – Jun 27</div>
+    <div class="nav-btns">
+      ${state.jugador && state.view!=="selector" ? `<button class="nav-btn" id="btn-back">← Cambiar</button>` : ""}
+      ${state.jugador && state.view==="mis"      ? `<button class="nav-btn active" id="btn-editar">✏️ Editar</button>` : ""}
+      ${state.jugador && state.view==="editar" && state.allData[state.jugador.id] ? `<button class="nav-btn" id="btn-ver">👁 Ver guardados</button>` : ""}
+      <button class="nav-btn ${state.view==="admin"?"active":""}" id="btn-admin">${state.view==="admin"?"← Volver":"📊 Ver todos"}</button>
+    </div>
+  </div>`;
+}
+
+function renderFilterBar() {
+  return `
+  <div class="filter-bar">
+    <button class="filter-btn ${!state.diaFiltro?"active":""}" data-dia="">Todos</button>
+    ${DIAS.map(d => `<button class="filter-btn ${state.diaFiltro===d?"active":""}" data-dia="${d}">${d}</button>`).join("")}
+  </div>`;
+}
+
+function renderSelector() {
+  return `
+  <div class="selector-grid">
+    ${JUGADORES.map(j => {
+      const data = state.allData[j.id];
+      const n = data?.partidos?.filter(p=>p.pronostico).length || 0;
+      const tiene = !!data;
+      return `
+      <button class="player-btn ${tiene?"has-data":""}" data-jugador="${j.id}">
+        ${tiene ? `<div class="player-badge">${n}</div>` : ""}
+        <div class="player-name">${j.emoji} ${j.id}</div>
+        <div class="player-campeon">${j.campeon}</div>
+        ${tiene ? `<div class="player-check">✓ con pronósticos</div>` : ""}
+      </button>`;
+    }).join("")}
+  </div>
+  <div style="padding:0 20px 20px">
+    <button class="view-all-btn" id="btn-admin-selector">📊 Ver todos los pronósticos</button>
+  </div>`;
+}
+
+function renderPartidosLista(editMode) {
+  const dias = state.diaFiltro ? [state.diaFiltro] : DIAS;
+  return dias.map(dia => {
+    const ps = PARTIDOS.filter(p => p.d === dia);
+    const todosBloq = ps.every(p => bloqueado(p.dl));
+    return `
+    <div class="dia-header">
+      <span class="dia-title ${todosBloq?"locked":""}" >🗓 ${dia}</span>
+      ${todosBloq ? `<span class="locked-badge">🔒 Cerrado</span>` : ""}
+    </div>
+    ${ps.map(p => {
+      const bloq = bloqueado(p.dl);
+      const data = state.allData[state.jugador?.id];
+      const savedScore = data?.partidos?.find(x=>x.id===p.id)?.pronostico || "";
+      const currScore = fmtScore(p.id);
+      if (editMode) {
+        const lv = state.scores[p.id];
+        const lVal = lv?.l ?? "", vVal = lv?.v ?? "";
+        if (bloq) {
+          const [gl,gv] = savedScore ? savedScore.split("-") : ["—","—"];
+          return `
+          <div class="partido-row locked">
+            <div class="partido-hora">${p.h}</div>
+            <div class="partido-nombre locked">${p.l} vs ${p.v}</div>
+            <div class="score-display locked-score">${savedScore?`${gl}–${gv}`:"—"}</div>
+            <span style="font-size:12px">🔒</span>
+          </div>`;
+        }
+        return `
+        <div class="partido-row">
+          <div class="partido-hora">${p.h}</div>
+          <div class="partido-nombre">${p.l} vs ${p.v}</div>
+          <div class="score-inputs">
+            <input class="score-input ${lVal?"filled":""}" type="number" min="0" max="20" value="${lVal}" placeholder="0" data-pid="${p.id}" data-side="l">
+            <span class="score-sep">–</span>
+            <input class="score-input ${vVal?"filled":""}" type="number" min="0" max="20" value="${vVal}" placeholder="0" data-pid="${p.id}" data-side="v">
+          </div>
+        </div>`;
+      } else {
+        // Vista lectura
+        const score = savedScore;
+        const [gl,gv] = score ? score.split("-") : ["—","—"];
+        return `
+        <div class="partido-row ${bloq?"locked":""}">
+          <div class="partido-hora">${p.h}</div>
+          <div class="partido-nombre ${bloq?"locked":""}">${p.fL} ${p.l} vs ${p.v} ${p.fV}</div>
+          <div class="score-display ${!score?"empty":""}">${score?`${gl}–${gv}`:"—"}</div>
+          ${bloq?`<span style="font-size:12px">🔒</span>`:""}
+        </div>`;
+      }
+    }).join("")}`;
+  }).join("");
+}
+
+function renderMis() {
+  return `
+  ${renderFilterBar()}
+  ${renderPartidosLista(false)}
+  <div class="save-section">
+    <button class="save-btn" id="btn-go-editar">✏️ Editar pronósticos</button>
+  </div>`;
+}
+
+function renderEditar() {
+  const editables = PARTIDOS.filter(p => !bloqueado(p.dl));
+  const completados = editables.filter(p => fmtScore(p.id) !== "").length;
+  const pct = editables.length ? (completados/editables.length*100).toFixed(0) : 100;
+  const btnClass = state.saveStatus==="saved" ? "save-btn saved" : "save-btn";
+  const btnLabel = state.saveStatus==="saving" ? "Guardando..." : state.saveStatus==="saved" ? "✅ ¡Guardado!" : `Guardar pronósticos de ${state.jugador?.id}`;
+  return `
+  ${renderFilterBar()}
+  ${renderPartidosLista(true)}
+  <div class="save-section">
+    ${editables.length > 0 ? `
+    <div class="progress-bar-wrap">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <span class="progress-label">${completados}/${editables.length} editables</span>
+    </div>
+    <button class="${btnClass}" id="btn-guardar" ${state.saveStatus==="saving"?"disabled":""}>${btnLabel}</button>
+    ${state.saveStatus==="error" ? `<div class="error-msg">Error al guardar. Intenta de nuevo.</div>` : ""}
+    ${state.saveStatus==="saved" ? `<div class="success-msg">Pronósticos guardados en Firebase ✓</div>` : ""}
+    ` : `<div class="all-closed">Todos los partidos de la fase de grupos están cerrados.</div>`}
+  </div>`;
+}
+
+function renderAdmin() {
+  const jugadoresConData = Object.keys(state.allData);
+  if (!jugadoresConData.length) return `<div class="loading"><div class="loading-icon">📭</div><div>Sin pronósticos aún</div></div>`;
+  const dias = state.diaFiltro ? [state.diaFiltro] : DIAS;
+  return `
+  ${renderFilterBar()}
+  ${jugadoresConData.map(jId => {
+    const data = state.allData[jId];
+    const j = JUGADORES.find(x => x.id===jId);
+    const ts = data?.timestamp ? new Date(data.timestamp).toLocaleString("es-CL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+    const ps = data.partidos?.filter(p => state.diaFiltro ? p.fecha===state.diaFiltro : true) || [];
+    return `
+    <div class="admin-jugador">
+      <div class="admin-jugador-header">
+        <span>${j?.emoji}</span>
+        <span class="admin-jugador-name">${jId}</span>
+        <span class="admin-jugador-ts">${ts}</span>
+      </div>
+      <div class="admin-grid">
+        ${ps.map(p => `
+        <div class="admin-row">
+          <span class="admin-hora">${p.hora}</span>
+          <span class="admin-nombre">${p.nombre}</span>
+          <span class="admin-score ${!p.pronostico?"empty":""}">${p.pronostico||"—"}</span>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }).join("")}`;
+}
+
+function renderFooter() {
+  return `
+  <div class="footer">
+    <span class="footer-brand">🏆 Polla Mundialera Familión 2026</span>
+    <span class="footer-note">Fase de Grupos · 72 partidos</span>
+  </div>`;
+}
+
+// ── EVENTOS ──────────────────────────────────────────────────
+function attachEvents() {
+  // Nav
+  document.getElementById("btn-back")?.addEventListener("click", () => { state.jugador=null; state.view="selector"; state.saveStatus="idle"; render(); });
+  document.getElementById("btn-editar")?.addEventListener("click", () => { state.view="editar"; state.saveStatus="idle"; render(); });
+  document.getElementById("btn-ver")?.addEventListener("click", () => { state.view="mis"; render(); });
+  document.getElementById("btn-go-editar")?.addEventListener("click", () => { state.view="editar"; state.saveStatus="idle"; render(); });
+  document.getElementById("btn-admin")?.addEventListener("click", () => { state.view = state.view==="admin" ? (state.jugador?"mis":"selector") : "admin"; render(); });
+  document.getElementById("btn-admin-selector")?.addEventListener("click", () => { state.view="admin"; render(); });
+
+  // Filtro días
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => { state.diaFiltro = btn.dataset.dia || null; render(); });
+  });
+
+  // Selector jugador
+  document.querySelectorAll(".player-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const j = JUGADORES.find(x => x.id===btn.dataset.jugador);
+      state.jugador = j;
+      state.saveStatus = "idle";
+      const ex = state.allData[j.id];
+      if (ex?.scores) { state.scores = JSON.parse(JSON.stringify(ex.scores)); state.view="mis"; }
+      else { state.scores = {}; state.view="editar"; }
+      render();
+    });
+  });
+
+  // Score inputs
+  document.querySelectorAll(".score-input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const pid = inp.dataset.pid, side = inp.dataset.side;
+      const v = inp.value.replace(/[^0-9]/g,"").slice(0,2);
+      if (!state.scores[pid]) state.scores[pid] = {l:"",v:""};
+      state.scores[pid][side] = v;
+      inp.value = v;
+      inp.classList.toggle("filled", v!=="");
+      // Actualizar barra progreso sin re-render completo
+      const editables = PARTIDOS.filter(p => !bloqueado(p.dl));
+      const completados = editables.filter(p => fmtScore(p.id) !== "").length;
+      const pct = editables.length ? (completados/editables.length*100).toFixed(0) : 100;
+      const fill = document.querySelector(".progress-fill");
+      const label = document.querySelector(".progress-label");
+      if (fill) fill.style.width = pct+"%";
+      if (label) label.textContent = `${completados}/${editables.length} editables`;
+    });
+  });
+
+  // Guardar
+  document.getElementById("btn-guardar")?.addEventListener("click", async () => {
+    if (!state.jugador || state.saveStatus==="saving") return;
+    state.saveStatus = "saving";
+    render();
+    try {
+      const payload = await saveToFirebase(state.jugador.id, state.scores);
+      state.allData[state.jugador.id] = payload;
+      state.saveStatus = "saved";
+      showToast("✅ Pronósticos guardados");
+      render();
+    } catch(e) {
+      console.error(e);
+      state.saveStatus = "error";
+      render();
+    }
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+async function init() {
+  try {
+    let allData = await loadAllData();
+    allData = await seedIfEmpty(allData);
+    state.allData = allData;
+  } catch(e) {
+    console.error("Error cargando Firebase:", e);
+  }
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
